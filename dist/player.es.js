@@ -2782,45 +2782,41 @@ var Player = /*#__PURE__*/function () {
   }, {
     key: "destroy",
     value: function destroy() {
-      var _this5 = this;
-      return new npo_src(function (resolve) {
-        readyMap.delete(_this5);
-        playerMap.delete(_this5.element);
-        if (_this5._originalElement) {
-          playerMap.delete(_this5._originalElement);
-          _this5._originalElement.removeAttribute('data-vimeo-initialized');
+      readyMap.delete(this);
+      playerMap.delete(this.element);
+      if (this._originalElement) {
+        playerMap.delete(this._originalElement);
+        this._originalElement.removeAttribute('data-vimeo-initialized');
+      }
+      if (this.element && this.element.nodeName === 'IFRAME' && this.element.parentNode) {
+        // If we've added an additional wrapper div, remove that from the DOM.
+        // If not, just remove the iframe element.
+        if (this.element.parentNode.parentNode && this._originalElement && this._originalElement !== this.element.parentNode) {
+          this.element.parentNode.parentNode.removeChild(this.element.parentNode);
+        } else {
+          this.element.parentNode.removeChild(this.element);
         }
-        if (_this5.element && _this5.element.nodeName === 'IFRAME' && _this5.element.parentNode) {
+      }
+
+      // If the clip is private there is a case where the element stays the
+      // div element. Destroy should reset the div and remove the iframe child.
+      if (this.element && this.element.nodeName === 'DIV' && this.element.parentNode) {
+        this.element.removeAttribute('data-vimeo-initialized');
+        var iframe = this.element.querySelector('iframe');
+        if (iframe && iframe.parentNode) {
           // If we've added an additional wrapper div, remove that from the DOM.
           // If not, just remove the iframe element.
-          if (_this5.element.parentNode.parentNode && _this5._originalElement && _this5._originalElement !== _this5.element.parentNode) {
-            _this5.element.parentNode.parentNode.removeChild(_this5.element.parentNode);
+          if (iframe.parentNode.parentNode && this._originalElement && this._originalElement !== iframe.parentNode) {
+            iframe.parentNode.parentNode.removeChild(iframe.parentNode);
           } else {
-            _this5.element.parentNode.removeChild(_this5.element);
+            iframe.parentNode.removeChild(iframe);
           }
         }
-
-        // If the clip is private there is a case where the element stays the
-        // div element. Destroy should reset the div and remove the iframe child.
-        if (_this5.element && _this5.element.nodeName === 'DIV' && _this5.element.parentNode) {
-          _this5.element.removeAttribute('data-vimeo-initialized');
-          var iframe = _this5.element.querySelector('iframe');
-          if (iframe && iframe.parentNode) {
-            // If we've added an additional wrapper div, remove that from the DOM.
-            // If not, just remove the iframe element.
-            if (iframe.parentNode.parentNode && _this5._originalElement && _this5._originalElement !== iframe.parentNode) {
-              iframe.parentNode.parentNode.removeChild(iframe.parentNode);
-            } else {
-              iframe.parentNode.removeChild(iframe);
-            }
-          }
-        }
-        _this5._window.removeEventListener('message', _this5._onMessage);
-        if (screenfull.isEnabled) {
-          screenfull.off('fullscreenchange', _this5.fullscreenchangeHandler);
-        }
-        resolve();
-      });
+      }
+      this._window.removeEventListener('message', this._onMessage);
+      if (screenfull.isEnabled) {
+        screenfull.off('fullscreenchange', this.fullscreenchangeHandler);
+      }
     }
 
     /**
@@ -3619,7 +3615,7 @@ var Player = /*#__PURE__*/function () {
     key: "setTimingSrc",
     value: function () {
       var _setTimingSrc = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee(timingObject, options) {
-        var _this6 = this;
+        var _this5 = this;
         var connector;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
@@ -3636,7 +3632,7 @@ var Player = /*#__PURE__*/function () {
               connector = new TimingSrcConnector(this, timingObject, options);
               postMessage(this, 'notifyTimingObjectConnect');
               connector.addEventListener('disconnect', function () {
-                return postMessage(_this6, 'notifyTimingObjectDisconnect');
+                return postMessage(_this5, 'notifyTimingObjectDisconnect');
               });
               return _context.abrupt("return", connector);
             case 8:

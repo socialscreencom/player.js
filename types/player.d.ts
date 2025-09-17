@@ -53,7 +53,7 @@ declare class Player {
      * event listeners or calling other methods.
      */
     ready(): Promise<void>;
-    destroy(): Promise<void>;
+    destroy(): void;
 
     /**
      * Load a new video into the player

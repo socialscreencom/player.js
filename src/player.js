@@ -582,51 +582,47 @@ class Player {
      * @return {Promise}
      */
     destroy() {
-        return new Promise((resolve) => {
-            readyMap.delete(this);
-            playerMap.delete(this.element);
+        readyMap.delete(this);
+        playerMap.delete(this.element);
 
-            if (this._originalElement) {
-                playerMap.delete(this._originalElement);
-                this._originalElement.removeAttribute('data-vimeo-initialized');
+        if (this._originalElement) {
+            playerMap.delete(this._originalElement);
+            this._originalElement.removeAttribute('data-vimeo-initialized');
+        }
+
+        if (this.element && this.element.nodeName === 'IFRAME' && this.element.parentNode) {
+            // If we've added an additional wrapper div, remove that from the DOM.
+            // If not, just remove the iframe element.
+            if (this.element.parentNode.parentNode && this._originalElement && this._originalElement !== this.element.parentNode) {
+                this.element.parentNode.parentNode.removeChild(this.element.parentNode);
             }
+            else {
+                this.element.parentNode.removeChild(this.element);
+            }
+        }
 
-            if (this.element && this.element.nodeName === 'IFRAME' && this.element.parentNode) {
+        // If the clip is private there is a case where the element stays the
+        // div element. Destroy should reset the div and remove the iframe child.
+        if (this.element && this.element.nodeName === 'DIV' && this.element.parentNode) {
+            this.element.removeAttribute('data-vimeo-initialized');
+            const iframe = this.element.querySelector('iframe');
+            if (iframe && iframe.parentNode) {
                 // If we've added an additional wrapper div, remove that from the DOM.
                 // If not, just remove the iframe element.
-                if (this.element.parentNode.parentNode && this._originalElement && this._originalElement !== this.element.parentNode) {
-                    this.element.parentNode.parentNode.removeChild(this.element.parentNode);
+                if (iframe.parentNode.parentNode && this._originalElement && this._originalElement !== iframe.parentNode) {
+                    iframe.parentNode.parentNode.removeChild(iframe.parentNode);
                 }
                 else {
-                    this.element.parentNode.removeChild(this.element);
+                    iframe.parentNode.removeChild(iframe);
                 }
             }
+        }
 
-            // If the clip is private there is a case where the element stays the
-            // div element. Destroy should reset the div and remove the iframe child.
-            if (this.element && this.element.nodeName === 'DIV' && this.element.parentNode) {
-                this.element.removeAttribute('data-vimeo-initialized');
-                const iframe = this.element.querySelector('iframe');
-                if (iframe && iframe.parentNode) {
-                    // If we've added an additional wrapper div, remove that from the DOM.
-                    // If not, just remove the iframe element.
-                    if (iframe.parentNode.parentNode && this._originalElement && this._originalElement !== iframe.parentNode) {
-                        iframe.parentNode.parentNode.removeChild(iframe.parentNode);
-                    }
-                    else {
-                        iframe.parentNode.removeChild(iframe);
-                    }
-                }
-            }
+        this._window.removeEventListener('message', this._onMessage);
 
-            this._window.removeEventListener('message', this._onMessage);
-
-            if (screenfull.isEnabled) {
-                screenfull.off('fullscreenchange', this.fullscreenchangeHandler);
-            }
-
-            resolve();
-        });
+        if (screenfull.isEnabled) {
+            screenfull.off('fullscreenchange', this.fullscreenchangeHandler);
+        }
     }
 
     /**
